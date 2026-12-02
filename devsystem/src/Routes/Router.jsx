@@ -6,9 +6,11 @@ import Sobre from "../Pages/Sobre";
 import Navbar from "../Components/Navbar";
 import HomeLogada from "../Pages/HomeLogada";
 import Pessoas from "../Pages/Pessoas";
+import { useAuth } from "../Context/AuthContext";
+import RouterLogic from "../Components/RouterLogic";
 
 export default function Router() {
-  const logado = sessionStorage.getItem("logado") === "true";
+  const {logado} = useAuth
 
   return (
     <BrowserRouter>
@@ -18,7 +20,7 @@ export default function Router() {
         <Route
         path="/"
         element={
-          logado === "true" 
+          logado
           ? <Navigate to="/homeLogado" />
           : <Login/> 
         } 
@@ -29,16 +31,18 @@ export default function Router() {
 
         <Route
           path="/homeLogado"
-          element={
-            logado ? <HomeLogada /> : <Navigate to="/" replace />
+          element={ 
+            <RouterLogic>
+              <HomeLogada/>
+            </RouterLogic>
           }
         />
 
         <Route path="pessoas" element={
-          sessionStorage.getItem("logado") === "true"
-          ? <Pessoas />
-          : <Navigate to="/" replace />
-        }/>
+            <RouterLogic>
+              <Pessoas/>
+            </RouterLogic>
+          }/>
 
         {/* Redireciona rotas inexistentes para pagina inicial */}
         <Route path="*" element={<Navigate to="/homeLogado" replace/>}/>
